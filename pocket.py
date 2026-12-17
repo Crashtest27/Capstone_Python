@@ -3,6 +3,7 @@ from pathlib import Path
 import hashlib
 import nvdlib
 import os
+import requests
 import sys
 import whois
 #========================== Constants ==========================#
@@ -134,26 +135,25 @@ def decryption():
 #==================Vulnerablility Lookup==================#
 
 def cve_opener():
-    vendor = input("Select a vendor you want to check: ")
-    severity   = input("Specify Severity Level: CRITICAL, HIGH, MEDIUM, LOW: ")
+    vendor = input(" Select a vendor you want to check: ")
+    severity   = input(" Specify Severity Level: CRITICAL, HIGH, MEDIUM, LOW: ")
     sev = severity.upper()
     valid = ["CRITICAL","HIGH","MEDIUM","LOW"]
     if (sev in valid):
         print(" Starting scan......")
         try:
             result = nvdlib.searchCVE(keywordSearch=vendor, cvssV3Severity=sev, limit=5)
-        except: result == None 
-        print(                                                  '\n',
+            cves = list(result)
+            return cves
+        except: result = None
+        print(                                                 '\n',
             "Error, no records found - Please check spelling", '\n',
             "Valid vendor examples: Fortinet, Cisco, Apache.....")
-        sys.exit(1)
+        sys.exit(0)
     else:
         print("Please put in valid entry")
         print('Vendor Name - e.g: (Fortinet, Cisco, Apache) and Severity: CRITICAL, HIGH, MEDIUM, LOW')
         sys.exit(0)
-    cves = list(result)
-    return cves
-
 
 def get_severity(cve) -> str:
     for attr in ("v31severity", "v30severity", "v40severity", "v2severity"):
@@ -180,8 +180,10 @@ def main(cves):
                f"Severity:    {cve_severity}",'\n',
                f"Description: {description}", '\n',
                 "-" * 60)
+
 def vul_scanner():
     cves = cve_opener()
+    print(cves)
     main(cves)
 
 #======================Tool Directory======================#
